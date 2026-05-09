@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Form</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-container h2 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.8rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ccc;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: #6c63ff;
+        }
+
+        .form-group input.error, .form-group select.error, .form-group textarea.error {
+            border-color: #ff4757;
+        }
+
+        .form-group input.success, .form-group select.success, .form-group textarea.success {
+            border-color: #2ed573;
+        }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #6c63ff, #8b5cf6);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.4);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #2ed573, #26de81);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+        }
+
+        .form-group select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h2>Registration Form</h2>
+        <form id="registrationForm" novalidate>
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" placeholder="Enter your full name">
+                <div class="error-message" id="nameError">Name must be at least 3 characters</div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email">
+                <div class="error-message" id="emailError">Please enter a valid email address</div>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" placeholder="Enter 10-digit phone number">
+                <div class="error-message" id="phoneError">Phone number must be 10 digits</div>
+            </div>
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" placeholder="Enter your age" min="1" max="120">
+                <div class="error-message" id="ageError">Age must be between 1 and 120</div>
+            </div>
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender">
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+                <div class="error-message" id="genderError">Please select a gender</div>
+            </div>
+            <button type="submit" class="btn-submit">Submit</button>
+        </form>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const form = document.getElementById("registrationForm");
+        const toast = document.getElementById("toast");
+
+        function showToast(message, type) {
+            toast.textContent = message;
+            toast.className = "toast " + type;
+            toast.classList.add("show");
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3000);
+        }
+
+        function validateField(input, errorEl, condition) {
+            if (!condition) {
+                input.classList.add("error");
+                input.classList.remove("success");
+                errorEl.classList.add("visible");
+                return false;
+            }
+            input.classList.remove("error");
+            input.classList.add("success");
+            errorEl.classList.remove("visible");
+            return true;
+        }
+
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById("fullName");
+            const email = document.getElementById("email");
+            const phone = document.getElementById("phone");
+            const age = document.getElementById("age");
+            const gender = document.getElementById("gender");
+
+            const nameValid = validateField(
+                name,
+                document.getElementById("nameError"),
+                name.value.trim().length >= 3
+            );
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const emailValid = validateField(
+                email,
+                document.getElementById("emailError"),
+                emailRegex.test(email.value)
+            );
+
+            const phoneValid = validateField(
+                phone,
+                document.getElementById("phoneError"),
+                /^\d{10}$/.test(phone.value)
+            );
+
+            const ageValid = validateField(
+                age,
+                document.getElementById("ageError"),
+                age.value >= 1 && age.value <= 120
+            );
+
+            const genderValid = validateField(
+                gender,
+                document.getElementById("genderError"),
+                gender.value !== ""
+            );
+
+            if (nameValid && emailValid && phoneValid && ageValid && genderValid) {
+                showToast("Registration successful!", "success");
+                form.reset();
+                document.querySelectorAll("input, select").forEach(el => {
+                    el.classList.remove("success");
+                });
+            } else {
+                showToast("Please fix the errors above", "error");
+            }
+        });
+    </script>
+</body>
+</html>
